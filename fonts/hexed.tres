@@ -1,0 +1,6 @@
+[gd_resource type="Theme" format=3 uid="uid://b4pl8u0e78jsy"]
+
+[ext_resource type="FontFile" uid="uid://dps8k32f47288" path="res://fonts/Akira Expanded Demo.otf" id="1_8n4y5"]
+
+[resource]
+default_font = ExtResource("1_8n4y5")

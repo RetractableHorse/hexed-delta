@@ -1,0 +1,215 @@
+[gd_scene format=3 uid="uid://bvdtiwqsytw2t"]
+
+[ext_resource type="Script" uid="uid://b2p6gu7r6ytmv" path="res://ui/title_screen.gd" id="1_title"]
+[ext_resource type="Script" uid="uid://ddkoykdrjq76u" path="res://ui/styled_button.gd" id="2_btn"]
+[ext_resource type="Shader" uid="uid://bbqpnqu7jcvt3" path="res://shaders/scanline.gdshader" id="3_scan"]
+
+[sub_resource type="LabelSettings" id="ls_title"]
+font_size = 20
+font_color = Color(0, 0.9, 0.8, 1)
+outline_size = 2
+outline_color = Color(0, 0.3, 0.25, 0.6)
+
+[sub_resource type="LabelSettings" id="ls_subtitle"]
+font_size = 8
+font_color = Color(0.4, 0.8, 0.7, 0.5)
+
+[sub_resource type="LabelSettings" id="ls_highscore"]
+font_size = 7
+font_color = Color(0.4, 1, 0.95, 0.6)
+
+[sub_resource type="ShaderMaterial" id="scanline_mat"]
+shader = ExtResource("3_scan")
+shader_parameter/scanline_opacity = 0.06
+shader_parameter/scanline_spacing = 2.0
+shader_parameter/vignette_strength = 0.4
+shader_parameter/chromatic_amount = 0.4
+shader_parameter/flicker_strength = 0.01
+shader_parameter/warp_amount = 0.01
+shader_parameter/glow_strength = 0.08
+
+[node name="TitleScreen" type="Control" unique_id=1030001834]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_title")
+
+[node name="Background" type="ColorRect" parent="." unique_id=14868183]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.02, 0.05, 1)
+
+[node name="GridLines" type="ColorRect" parent="." unique_id=2086133682]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="AccentLineTop" type="Line2D" parent="." unique_id=1429243791]
+points = PackedVector2Array(0, 90, 640, 90)
+width = 1.0
+default_color = Color(0, 0.8, 0.6, 0.08)
+
+[node name="AccentLineBottom" type="Line2D" parent="." unique_id=222734099]
+points = PackedVector2Array(0, 200, 640, 200)
+width = 1.0
+default_color = Color(0, 0.8, 0.6, 0.06)
+
+[node name="AccentLineMid" type="Line2D" parent="." unique_id=1925880854]
+points = PackedVector2Array(200, 0, 200, 360)
+width = 1.0
+default_color = Color(0, 0.8, 0.6, 0.04)
+
+[node name="AccentLineMid2" type="Line2D" parent="." unique_id=971555775]
+points = PackedVector2Array(440, 0, 440, 360)
+width = 1.0
+default_color = Color(0, 0.8, 0.6, 0.04)
+
+[node name="HeroTriangle" type="Node2D" parent="." unique_id=1194175383]
+unique_name_in_owner = true
+position = Vector2(320, 115)
+
+[node name="OuterGlow" type="Polygon2D" parent="HeroTriangle" unique_id=1551912446]
+color = Color(0, 0.9, 0.8, 0.04)
+polygon = PackedVector2Array(0, -40, -24, 10, 24, 10)
+
+[node name="Body" type="Polygon2D" parent="HeroTriangle" unique_id=1033741697]
+color = Color(0, 0.9, 0.8, 0.12)
+polygon = PackedVector2Array(0, -28, -16, 6, 16, 6)
+
+[node name="Outline" type="Line2D" parent="HeroTriangle" unique_id=537200418]
+points = PackedVector2Array(0, -28, -16, 6, 16, 6, 0, -28)
+width = 2.0
+default_color = Color(0, 0.9, 0.8, 0.6)
+
+[node name="InnerLine" type="Line2D" parent="HeroTriangle" unique_id=847503790]
+points = PackedVector2Array(0, -16, -9, 3, 9, 3, 0, -16)
+width = 1.0
+default_color = Color(0, 0.9, 0.8, 0.2)
+
+[node name="TitleBox" type="VBoxContainer" parent="." unique_id=270754446]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -140.0
+offset_top = 145.0
+offset_right = 140.0
+offset_bottom = 210.0
+grow_horizontal = 2
+alignment = 1
+
+[node name="Title" type="Label" parent="TitleBox" unique_id=2121816336]
+unique_name_in_owner = true
+layout_mode = 2
+text = "HEXED DELTA"
+label_settings = SubResource("ls_title")
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="TitleBox" unique_id=1981714487]
+unique_name_in_owner = true
+layout_mode = 2
+text = "how far can you go?"
+label_settings = SubResource("ls_subtitle")
+horizontal_alignment = 1
+
+[node name="HighScore" type="Label" parent="TitleBox" unique_id=2007214146]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("ls_highscore")
+horizontal_alignment = 1
+
+[node name="ButtonBox" type="VBoxContainer" parent="." unique_id=2118573745]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -65.0
+offset_top = -135.0
+offset_right = 65.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 3
+
+[node name="Solo" type="Button" parent="ButtonBox" unique_id=1370074663]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "SOLO"
+script = ExtResource("2_btn")
+
+[node name="CoOp" type="Button" parent="ButtonBox" unique_id=2058254131]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "COUCH CO-OP (2P)"
+script = ExtResource("2_btn")
+
+[node name="Multiplayer" type="Button" parent="ButtonBox" unique_id=571703549]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "MULTIPLAYER"
+script = ExtResource("2_btn")
+
+[node name="Audio" type="Button" parent="ButtonBox" unique_id=1025019679]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "AUDIO"
+script = ExtResource("2_btn")
+
+[node name="Fullscreen" type="Button" parent="ButtonBox" unique_id=1924356292]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "FULLSCREEN"
+script = ExtResource("2_btn")
+
+[node name="Quit" type="Button" parent="ButtonBox" unique_id=1055422697]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "QUIT"
+script = ExtResource("2_btn")
+
+[node name="ScanlineOverlay" type="CanvasLayer" parent="." unique_id=997863295]
+layer = 99
+
+[node name="Effect" type="ColorRect" parent="ScanlineOverlay" unique_id=1396230829]
+material = SubResource("scanline_mat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="VersionLabel" type="Label" parent="." unique_id=1090319768]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -14.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "v1.9"
+horizontal_alignment = 2

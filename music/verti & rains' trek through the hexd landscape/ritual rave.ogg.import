@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dahqk8cq7ann"
+path="res://.godot/imported/ritual rave.ogg-978e0ffe97f36cea5e7d7fa76d4cfde0.oggvorbisstr"
+
+[deps]
+
+source_file="res://music/verti & rains' trek through the hexd landscape/ritual rave.ogg"
+dest_files=["res://.godot/imported/ritual rave.ogg-978e0ffe97f36cea5e7d7fa76d4cfde0.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://c14l76kjrfduh"
+path="res://.godot/imported/JUNGLEE SPIIT.ogg-bc1307b67672443a8477ab45a59a25fa.oggvorbisstr"
+
+[deps]
+
+source_file="res://music/verti & rains' trek through the hexd landscape/JUNGLEE SPIIT.ogg"
+dest_files=["res://.godot/imported/JUNGLEE SPIIT.ogg-bc1307b67672443a8477ab45a59a25fa.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

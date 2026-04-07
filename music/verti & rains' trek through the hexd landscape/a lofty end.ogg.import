@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cshtgp7rfkrjr"
+path="res://.godot/imported/a lofty end.ogg-af79483436f1d4d18ef1a5aac106b661.oggvorbisstr"
+
+[deps]
+
+source_file="res://music/verti & rains' trek through the hexd landscape/a lofty end.ogg"
+dest_files=["res://.godot/imported/a lofty end.ogg-af79483436f1d4d18ef1a5aac106b661.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

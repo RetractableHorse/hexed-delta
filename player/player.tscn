@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://dfldne5gpu78n"]
+
+[ext_resource type="Script" uid="uid://m1awu53q1kip" path="res://player/player.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://8j2cmxsq2dfs" path="res://player/player_state_machine.gd" id="2_fsm"]
+[ext_resource type="Script" uid="uid://cnqyjvc5hs6n4" path="res://player/states/idle.gd" id="3_idle"]
+[ext_resource type="Script" uid="uid://c1lxxewks3a82" path="res://player/states/run.gd" id="4_run"]
+[ext_resource type="Script" uid="uid://bujrcah5ddm7j" path="res://player/states/jump.gd" id="5_jump"]
+[ext_resource type="Script" uid="uid://7igcnsavgkmh" path="res://player/states/fall.gd" id="6_fall"]
+[ext_resource type="Script" uid="uid://bi7nk4wxo1dwl" path="res://player/states/dash.gd" id="7_dash"]
+[ext_resource type="Script" uid="uid://s4ubbf55t3f0" path="res://player/states/wall_slide.gd" id="8_wslide"]
+[ext_resource type="Script" uid="uid://bp458x13gbmox" path="res://player/states/hurt.gd" id="9_hurt"]
+[ext_resource type="Script" uid="uid://bkembk6nymrpb" path="res://player/camera.gd" id="10_camera"]
+[ext_resource type="Script" path="res://player/states/dead.gd" id="11_dead"]
+
+[sub_resource type="SceneReplicationConfig" id="sync_config"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+properties/1/path = NodePath(".:velocity")
+properties/1/spawn = true
+properties/1/replication_mode = 2
+properties/2/path = NodePath("Visual:scale")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+properties/3/path = NodePath("Visual:rotation")
+properties/3/spawn = true
+properties/3/replication_mode = 2
+properties/4/path = NodePath(".:current_state_name")
+properties/4/spawn = true
+properties/4/replication_mode = 1
+properties/5/path = NodePath(".:is_dead")
+properties/5/spawn = true
+properties/5/replication_mode = 1
+
+[node name="Player" type="CharacterBody2D" unique_id=458718752]
+script = ExtResource("1_player")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=486421609]
+polygon = PackedVector2Array(0, -20, -10, 4, 10, 4)
+
+[node name="Visual" type="Node2D" parent="." unique_id=680224615]
+
+[node name="Body" type="Polygon2D" parent="Visual" unique_id=193404135]
+color = Color(0, 0.9, 0.8, 1)
+polygon = PackedVector2Array(0, -20, -10, 4, 10, 4)
+
+[node name="Outline" type="Line2D" parent="Visual" unique_id=1794595518]
+points = PackedVector2Array(0, -20, -10, 4, 10, 4, 0, -20)
+width = 1.5
+default_color = Color(0.4, 1, 0.95, 1)
+
+[node name="StateMachine" type="Node" parent="." unique_id=1694585124]
+script = ExtResource("2_fsm")
+
+[node name="Idle" type="Node" parent="StateMachine" unique_id=2044139531]
+script = ExtResource("3_idle")
+
+[node name="Run" type="Node" parent="StateMachine" unique_id=531363001]
+script = ExtResource("4_run")
+
+[node name="Jump" type="Node" parent="StateMachine" unique_id=364522695]
+script = ExtResource("5_jump")
+
+[node name="Fall" type="Node" parent="StateMachine" unique_id=896382913]
+script = ExtResource("6_fall")
+
+[node name="Dash" type="Node" parent="StateMachine" unique_id=454392197]
+script = ExtResource("7_dash")
+
+[node name="WallSlide" type="Node" parent="StateMachine" unique_id=415993935]
+script = ExtResource("8_wslide")
+
+[node name="Hurt" type="Node" parent="StateMachine" unique_id=1709390337]
+script = ExtResource("9_hurt")
+
+[node name="Dead" type="Node" parent="StateMachine" unique_id=557870866]
+script = ExtResource("11_dead")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("sync_config")
+replication_interval = 0.05
+visibility_update_mode = 1
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=287277795]
+script = ExtResource("10_camera")
+target_path = NodePath("..")
+follow_speed = 6.0
+lookahead_distance = 30.0
+enable_walk_bob = false
+walk_bob_amplitude = 1.5
+enable_airborne_float = false
+enable_land_impact = false
+enable_damage_reaction = false

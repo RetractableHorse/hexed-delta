@@ -1,0 +1,64 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://multiplayer/mp_game.gd" id="1_game"]
+[ext_resource type="Script" path="res://multiplayer/mp_player_spawner.gd" id="2_spawner"]
+[ext_resource type="Script" path="res://levels/scroll_manager.gd" id="3_scroll"]
+[ext_resource type="Script" path="res://levels/platform_spawner.gd" id="4_plat"]
+[ext_resource type="Script" path="res://ui/score_hud.gd" id="5_hud"]
+
+[sub_resource type="RectangleShape2D" id="start_shape"]
+size = Vector2(200, 16)
+
+[sub_resource type="SceneReplicationConfig" id="scroll_sync_config"]
+properties/0/path = NodePath(".:scroll_x")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+properties/1/path = NodePath(".:distance")
+properties/1/spawn = true
+properties/1/replication_mode = 2
+properties/2/path = NodePath(".:score")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+
+[node name="MPGame" type="Node2D"]
+script = ExtResource("1_game")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_left = -10000.0
+offset_top = -1000.0
+offset_right = 100000.0
+offset_bottom = 1000.0
+color = Color(0.04, 0.04, 0.08, 1)
+
+[node name="StartPlatform" type="StaticBody2D" parent="."]
+position = Vector2(100, 320)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StartPlatform"]
+shape = SubResource("start_shape")
+
+[node name="Visual" type="ColorRect" parent="StartPlatform"]
+offset_left = -100.0
+offset_top = -8.0
+offset_right = 100.0
+offset_bottom = 8.0
+color = Color(0.1, 0.16, 0.22, 1)
+
+[node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
+spawn_path = NodePath("Players")
+script = ExtResource("2_spawner")
+
+[node name="Players" type="Node" parent="PlayerSpawner"]
+
+[node name="ScrollManager" type="Node2D" parent="."]
+script = ExtResource("3_scroll")
+
+[node name="ScrollSync" type="MultiplayerSynchronizer" parent="ScrollManager"]
+root_path = NodePath("..")
+replication_config = SubResource("scroll_sync_config")
+replication_interval = 0.05
+
+[node name="PlatformSpawner" type="Node2D" parent="."]
+script = ExtResource("4_plat")
+
+[node name="ScoreHUD" type="CanvasLayer" parent="."]
+script = ExtResource("5_hud")

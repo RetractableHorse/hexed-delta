@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://p2ydh83hbbhe"
+path="res://.godot/imported/WHAT THA FUCK IS HAPPENININ HEEERE.ogg-298379b97da834b095ec383306fe77fe.oggvorbisstr"
+
+[deps]
+
+source_file="res://music/verti & rains' trek through the hexd landscape/WHAT THA FUCK IS HAPPENININ HEEERE.ogg"
+dest_files=["res://.godot/imported/WHAT THA FUCK IS HAPPENININ HEEERE.ogg-298379b97da834b095ec383306fe77fe.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bhiykpqxhf0op"
+path="res://.godot/imported/crashed.ogg-f07b5ab466b201cb66b6526a0fd81e4d.oggvorbisstr"
+
+[deps]
+
+source_file="res://music/verti & rains' trek through the hexd landscape/crashed.ogg"
+dest_files=["res://.godot/imported/crashed.ogg-f07b5ab466b201cb66b6526a0fd81e4d.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

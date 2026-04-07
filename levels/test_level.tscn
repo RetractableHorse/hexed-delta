@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://bmg6at47w7j20"]
+
+[ext_resource type="PackedScene" uid="uid://dfldne5gpu78n" path="res://player/player.tscn" id="1_player"]
+[ext_resource type="Script" uid="uid://dtlk413kcduuw" path="res://levels/test_level.gd" id="2_level"]
+[ext_resource type="Script" uid="uid://bcq6cu85gx65j" path="res://levels/scroll_manager.gd" id="3_scroll"]
+[ext_resource type="AudioStream" uid="uid://d30dyqf6iq3av" path="res://audio/sfx/Beep1.wav" id="3_wndkh"]
+[ext_resource type="Script" uid="uid://chqqe757sp5s3" path="res://levels/platform_spawner.gd" id="4_spawner"]
+[ext_resource type="Script" uid="uid://bygclaor6onuh" path="res://ui/score_hud.gd" id="5_hud"]
+[ext_resource type="PackedScene" path="res://levels/death_zone.tscn" id="6_e7anx"]
+[ext_resource type="Shader" uid="uid://bbqpnqu7jcvt3" path="res://shaders/scanline.gdshader" id="7_scan"]
+
+[sub_resource type="RectangleShape2D" id="start_plat_shape"]
+size = Vector2(200, 16)
+
+[sub_resource type="ShaderMaterial" id="scanline_mat"]
+shader = ExtResource("7_scan")
+shader_parameter/scanline_opacity = 0.08
+shader_parameter/scanline_spacing = 2.0
+shader_parameter/vignette_strength = 0.35
+shader_parameter/chromatic_amount = 0.6
+shader_parameter/flicker_strength = 0.015
+shader_parameter/warp_amount = 0.015
+shader_parameter/glow_strength = 0.1
+
+[node name="TestLevel" type="Node2D" unique_id=2017099604]
+script = ExtResource("2_level")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1990451625]
+offset_left = -10000.0
+offset_top = -1000.0
+offset_right = 100000.0
+offset_bottom = 1000.0
+color = Color(0.04, 0.04, 0.08, 1)
+
+[node name="StartPlatform" type="StaticBody2D" parent="." unique_id=1934101940]
+position = Vector2(93, 320)
+scale = Vector2(0.2799976, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StartPlatform" unique_id=644425527]
+shape = SubResource("start_plat_shape")
+
+[node name="Visual" type="ColorRect" parent="StartPlatform" unique_id=1376305343]
+offset_left = -100.0
+offset_top = -8.0
+offset_right = 100.0
+offset_bottom = 8.0
+color = Color(0.1, 0.16, 0.22, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="Border" type="Line2D" parent="StartPlatform" unique_id=1547908370]
+points = PackedVector2Array(-100, -8, 100, -8)
+width = 1.0
+default_color = Color(0, 0.8, 0.6, 0.3)
+
+[node name="Player" parent="." unique_id=1795501742 instance=ExtResource("1_player")]
+position = Vector2(91, 305)
+sfx_jump = ExtResource("3_wndkh")
+
+[node name="Camera2D" parent="Player" index="3" unique_id=287277795]
+limit_left = -99999999
+limit_top = -477
+limit_bottom = 351
+use_default_limits = false
+enable_speed_zoom = true
+speed_zoom_base = 1.33
+
+[node name="ScrollManager" type="Node2D" parent="." unique_id=1227673737]
+script = ExtResource("3_scroll")
+
+[node name="PlatformSpawner" type="Node2D" parent="." unique_id=656510779]
+script = ExtResource("4_spawner")
+
+[node name="ScoreHUD" type="CanvasLayer" parent="." unique_id=2135745047]
+script = ExtResource("5_hud")
+
+[node name="DeathZone2" parent="." unique_id=816379043 instance=ExtResource("6_e7anx")]
+position = Vector2(-295, 245)
+rotation = 1.5707964
+scale = Vector2(16.239998, 1)
+collision_mask = 2
+kill_message = "You Failed!"
+
+[node name="ScanlineOverlay" type="CanvasLayer" parent="." unique_id=916563105]
+layer = 99
+
+[node name="Effect" type="ColorRect" parent="ScanlineOverlay" unique_id=191382873]
+material = SubResource("scanline_mat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[editable path="Player"]

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dv77u0ih6nyhd"
+path="res://.godot/imported/wandering.ogg-c6f0536a795f6ea3da4c1237187efe36.oggvorbisstr"
+
+[deps]
+
+source_file="res://music/verti & rains' trek through the hexd landscape/wandering.ogg"
+dest_files=["res://.godot/imported/wandering.ogg-c6f0536a795f6ea3da4c1237187efe36.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

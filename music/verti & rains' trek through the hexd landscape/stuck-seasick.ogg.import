@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bulgxv02lesmb"
+path="res://.godot/imported/stuck-seasick.ogg-8c39591846b630b8562cf32c72e611c7.oggvorbisstr"
+
+[deps]
+
+source_file="res://music/verti & rains' trek through the hexd landscape/stuck-seasick.ogg"
+dest_files=["res://.godot/imported/stuck-seasick.ogg-8c39591846b630b8562cf32c72e611c7.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

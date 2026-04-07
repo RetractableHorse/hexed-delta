@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bbv7a620gl8cn"
+path="res://.godot/imported/DIED.ogg-73b2f24001a775be769ca39b1ae90b43.oggvorbisstr"
+
+[deps]
+
+source_file="res://music/verti & rains' trek through the hexd landscape/DIED.ogg"
+dest_files=["res://.godot/imported/DIED.ogg-73b2f24001a775be769ca39b1ae90b43.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

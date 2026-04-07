@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://digcodgiwjcvc"
+path="res://.godot/imported/smomked out.ogg-f3be00906f9afd9c343247bcbf82cc5d.oggvorbisstr"
+
+[deps]
+
+source_file="res://music/verti & rains' trek through the hexd landscape/smomked out.ogg"
+dest_files=["res://.godot/imported/smomked out.ogg-f3be00906f9afd9c343247bcbf82cc5d.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

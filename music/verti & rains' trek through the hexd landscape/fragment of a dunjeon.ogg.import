@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bl01sdfxl2k4f"
+path="res://.godot/imported/fragment of a dunjeon.ogg-a33300066e2aac09cc221c57621b95ca.oggvorbisstr"
+
+[deps]
+
+source_file="res://music/verti & rains' trek through the hexd landscape/fragment of a dunjeon.ogg"
+dest_files=["res://.godot/imported/fragment of a dunjeon.ogg-a33300066e2aac09cc221c57621b95ca.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

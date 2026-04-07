@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cxfch28o5hsym"
+path="res://.godot/imported/chaotic aberration.ogg-de39c54dca13200ac7b7fc2acad25eff.oggvorbisstr"
+
+[deps]
+
+source_file="res://music/verti & rains' trek through the hexd landscape/chaotic aberration.ogg"
+dest_files=["res://.godot/imported/chaotic aberration.ogg-de39c54dca13200ac7b7fc2acad25eff.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
