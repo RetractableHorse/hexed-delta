@@ -24,6 +24,8 @@ func physics(delta: float) -> void:
 
 	if player.velocity.y >= 0:
 		player.transition("Fall")
+	elif player._try_double_jump():
+		return
 	elif player._can_wall_slide():
 		player.transition("WallSlide")
 	elif player._try_dash():

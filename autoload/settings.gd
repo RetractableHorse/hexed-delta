@@ -7,6 +7,21 @@ var master_volume := 1.0  # 0.0 - 1.0
 var music_volume := 0.8
 var sfx_volume := 1.0
 var force_touch := false  # Show touch controls on non-mobile platforms
+var survive_mode := false  # RPS Survivor mode
+var secrets_unlocked := false  # Hidden code unlocks this
+
+# Secret modifiers — toggled from the secrets menu
+var secret_moon_gravity := false
+var secret_mega_jump := false
+var secret_super_speed := false
+var secret_infinite_dash := false
+var secret_invincible := false
+var secret_one_hit_kills := false
+var secret_rapid_fire := false
+var secret_all_upgrades := false
+var secret_giant := false
+var secret_tiny := false
+var secret_doubletime := false
 
 # Game mode — set from title screen before starting
 var player_count := 1  # 1 = solo, 2-4 = couch co-op
@@ -16,6 +31,30 @@ var player_devices: Array[int] = [-1]  # -1 = keyboard, 0+ = gamepad index
 func _ready() -> void:
 	load_settings()
 	apply_volumes()
+	_apply_focus_theme()
+
+
+func _apply_focus_theme() -> void:
+	# Override the default focus outline to match the digital aesthetic
+	var focus_style := StyleBoxFlat.new()
+	focus_style.bg_color = Color(0, 0, 0, 0)  # Transparent fill
+	focus_style.border_color = Color(0, 0.9, 0.8, 0.6)
+	focus_style.border_width_left = 1
+	focus_style.border_width_right = 1
+	focus_style.border_width_top = 1
+	focus_style.border_width_bottom = 1
+	focus_style.corner_radius_top_left = 0
+	focus_style.corner_radius_top_right = 0
+	focus_style.corner_radius_bottom_left = 0
+	focus_style.corner_radius_bottom_right = 0
+
+	# Apply to all common control types
+	var theme := ThemeDB.get_project_theme()
+	if theme:
+		theme.set_stylebox("focus", "Button", focus_style)
+		theme.set_stylebox("focus", "HSlider", focus_style)
+		theme.set_stylebox("focus", "CheckButton", focus_style)
+		theme.set_stylebox("focus", "LineEdit", focus_style)
 
 
 func set_master(value: float) -> void:

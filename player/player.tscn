@@ -10,7 +10,7 @@
 [ext_resource type="Script" uid="uid://s4ubbf55t3f0" path="res://player/states/wall_slide.gd" id="8_wslide"]
 [ext_resource type="Script" uid="uid://bp458x13gbmox" path="res://player/states/hurt.gd" id="9_hurt"]
 [ext_resource type="Script" uid="uid://bkembk6nymrpb" path="res://player/camera.gd" id="10_camera"]
-[ext_resource type="Script" path="res://player/states/dead.gd" id="11_dead"]
+[ext_resource type="Script" uid="uid://bucsrlktrw1x2" path="res://player/states/dead.gd" id="11_dead"]
 
 [sub_resource type="SceneReplicationConfig" id="sync_config"]
 properties/0/path = NodePath(".:position")
@@ -76,9 +76,9 @@ script = ExtResource("9_hurt")
 [node name="Dead" type="Node" parent="StateMachine" unique_id=557870866]
 script = ExtResource("11_dead")
 
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
-replication_config = SubResource("sync_config")
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1664572883]
 replication_interval = 0.05
+replication_config = SubResource("sync_config")
 visibility_update_mode = 1
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=287277795]

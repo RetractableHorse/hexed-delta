@@ -80,7 +80,7 @@ default_color = Color(0, 0.8, 0.6, 0.04)
 
 [node name="HeroTriangle" type="Node2D" parent="." unique_id=1194175383]
 unique_name_in_owner = true
-position = Vector2(320, 115)
+position = Vector2(423, 112)
 
 [node name="OuterGlow" type="Polygon2D" parent="HeroTriangle" unique_id=1551912446]
 color = Color(0, 0.9, 0.8, 0.04)
@@ -105,10 +105,10 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -140.0
-offset_top = 145.0
-offset_right = 140.0
-offset_bottom = 210.0
+offset_left = -37.0
+offset_top = 142.0
+offset_right = 243.0
+offset_bottom = 207.0
 grow_horizontal = 2
 alignment = 1
 
@@ -140,26 +140,40 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -65.0
-offset_top = -135.0
-offset_right = 65.0
-offset_bottom = -10.0
+offset_left = -302.0
+offset_top = -281.0
+offset_right = -120.0
+offset_bottom = -52.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/separation = 3
+
+[node name="Survive" type="Button" parent="ButtonBox" unique_id=1237982235]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "SURVIVE"
+script = ExtResource("2_btn")
+
+[node name="SurviveCoOp" type="Button" parent="ButtonBox" unique_id=756652749]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+text = "SURVIVE CO-OP"
+script = ExtResource("2_btn")
 
 [node name="Solo" type="Button" parent="ButtonBox" unique_id=1370074663]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
-text = "SOLO"
+text = "INFINITE"
 script = ExtResource("2_btn")
 
 [node name="CoOp" type="Button" parent="ButtonBox" unique_id=2058254131]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
-text = "COUCH CO-OP (2P)"
+text = "INFINITE CO-OP"
 script = ExtResource("2_btn")
 
 [node name="Multiplayer" type="Button" parent="ButtonBox" unique_id=571703549]
@@ -207,9 +221,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -80.0
-offset_top = -14.0
+offset_left = -83.0
+offset_top = -18.0
+offset_right = -3.0
 grow_horizontal = 0
 grow_vertical = 0
-text = "v1.9"
+text = "v2.9.3"
 horizontal_alignment = 2

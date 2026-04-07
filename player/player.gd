@@ -41,6 +41,9 @@ var _remote_dead_triggered := false
 @export var outline_color := Color(0.4, 1, 0.95)
 var input_enabled := true
 var device := -1  # -1 = keyboard, 0+ = gamepad. Set from Settings.player_devices
+var move_upgrades: Node = null  # MoveUpgrades node, set by RPS integration
+var xp_tracker: Node = null  # XPTracker node, set by RPS integration
+var double_jump_used := false
 
 # Timers
 var coyote := 0.0
@@ -88,6 +91,9 @@ func _ready() -> void:
 	# Get device assignment
 	if player_index < Settings.player_devices.size():
 		device = Settings.player_devices[player_index]
+
+	# Apply secret modifiers
+	_apply_secrets()
 
 	# Apply player color
 	var body := visual.get_node_or_null("Body") as Polygon2D
@@ -160,6 +166,18 @@ func _track_landings() -> void:
 
 func _update_facing() -> void:
 	pass  # Triangle is symmetrical — no flip needed. Juice owns visual.scale.
+
+
+# ════════════════════════════════════════════════════════════════════
+# SECRETS
+# ════════════════════════════════════════════════════════════════════
+
+func _apply_secrets() -> void:
+	if Settings.secret_giant:
+		scale = Vector2(2.0, 2.0)
+	elif Settings.secret_tiny:
+		scale = Vector2(0.4, 0.4)
+
 
 # ════════════════════════════════════════════════════════════════════
 # RUMBLE
@@ -331,6 +349,8 @@ func _apply_gravity(delta: float) -> void:
 	if is_on_floor() and velocity.y >= 0:
 		return
 	var g := GRAVITY_UP if velocity.y < 0 else GRAVITY_DOWN
+	if Settings.secret_moon_gravity:
+		g *= 0.35
 	velocity.y = minf(velocity.y + g * delta, MAX_FALL_SPEED)
 
 
@@ -340,7 +360,10 @@ func _apply_move(delta: float) -> void:
 		_apply_friction(delta)
 		return
 	facing = signf(inp)
-	velocity.x = move_toward(velocity.x, inp * RUN_SPEED, ACCELERATION * delta)
+	var spd := RUN_SPEED * (2.0 if Settings.secret_super_speed else 1.0)
+	if xp_tracker and xp_tracker.speed_bonus > 0:
+		spd *= (1.0 + xp_tracker.speed_bonus)
+	velocity.x = move_toward(velocity.x, inp * spd, ACCELERATION * delta)
 
 
 func _apply_air_move(delta: float) -> void:
@@ -360,6 +383,9 @@ func _variable_jump() -> void:
 
 
 func _fast_fall() -> void:
+	# Survive mode — requires upgrade. Infinite mode — always available.
+	if move_upgrades and not move_upgrades.has(MoveUpgrades.Type.FAST_FALL):
+		return
 	if _action_pressed("move_down") and velocity.y > 0:
 		velocity.y = FAST_FALL_SPEED
 
@@ -394,7 +420,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_X:
 		_analog_x = event.axis_value
 
-	for action in ["jump", "dash", "attack", "move_down", "move_left", "move_right", "move_up"]:
+	for action in ["jump", "dash", "attack", "move_down", "move_left", "move_right", "move_up", "swap_weapon"]:
 		if event.is_action_pressed(action):
 			if not _held_actions.get(action, false):
 				_just_pressed_actions[action] = true
@@ -426,6 +452,7 @@ func _clear_just_pressed() -> void:
 func _reset_air() -> void:
 	used_wall_jump = false
 	air_dash_used = false
+	double_jump_used = false
 
 
 func _can_wall_slide() -> bool:
@@ -437,18 +464,55 @@ func _can_wall_slide() -> bool:
 
 func _try_jump() -> bool:
 	if jump_buffer > 0:
-		velocity.y = JUMP_VELOCITY
+		var jv := JUMP_VELOCITY
+		if Settings.secret_mega_jump:
+			jv *= 1.8
+		velocity.y = jv
 		jump_buffer = 0.0
 		transition("Jump")
 		return true
 	return false
 
 
+func _try_double_jump() -> bool:
+	if jump_buffer <= 0 or double_jump_used:
+		return false
+	# Survive: requires upgrade. Infinite: not available (no move_upgrades = no double jump).
+	if not move_upgrades or not move_upgrades.has(MoveUpgrades.Type.DOUBLE_JUMP):
+		return false
+	double_jump_used = true
+	velocity.y = JUMP_VELOCITY * 0.85  # Slightly weaker than ground jump
+	jump_buffer = 0.0
+	stretch()
+	spawn_particles(6, player_color, Vector2.DOWN, 0.8)
+	if sfx_jump:
+		Audio.play_sfx(sfx_jump)
+	rumble(0.1, 0.1, 0.06)
+	transition("Jump")
+	return true
+
+
 func _try_dash() -> bool:
-	if dash_buffer > 0 and dash_cooldown_timer <= 0 and not air_dash_used:
-		transition("Dash")
-		return true
-	return false
+	if dash_buffer <= 0:
+		return false
+	if dash_cooldown_timer > 0 and not Settings.secret_infinite_dash:
+		return false
+	if move_upgrades:
+		# Survive mode — gated by upgrades
+		if _grounded():
+			if not move_upgrades.has(MoveUpgrades.Type.DASH):
+				return false
+		else:
+			if air_dash_used and not Settings.secret_infinite_dash:
+				return false
+			if not Settings.secret_infinite_dash and not (move_upgrades.has(MoveUpgrades.Type.AIR_DASH) or move_upgrades.has(MoveUpgrades.Type.OVERDRIVE_DASH)):
+				return false
+	else:
+		# Infinite mode — everything unlocked
+		if not _grounded() and air_dash_used and not Settings.secret_infinite_dash:
+			return false
+	transition("Dash")
+	return true
 
 # ════════════════════════════════════════════════════════════════════
 # DAMAGE
@@ -457,7 +521,7 @@ func _try_dash() -> bool:
 func take_damage(amount: int, source_position := Vector2.ZERO) -> void:
 	if is_dead:
 		return
-	if invincible_timer > 0:
+	if invincible_timer > 0 or Settings.secret_invincible:
 		return
 	health -= amount
 	if source_position != Vector2.ZERO:
@@ -469,6 +533,15 @@ func take_damage(amount: int, source_position := Vector2.ZERO) -> void:
 
 
 func die() -> void:
+	if Settings.secret_invincible:
+		return
+	# Second wind — survive one lethal hit
+	if xp_tracker and xp_tracker.has_second_wind and not xp_tracker._second_wind_used:
+		xp_tracker._second_wind_used = true
+		health = 1
+		invincible_timer = INVINCIBILITY_TIME
+		flash_white(0.3)
+		return
 	if is_dead:
 		return
 

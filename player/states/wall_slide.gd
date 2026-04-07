@@ -39,8 +39,9 @@ func physics(delta: float) -> void:
 		player.spawn_particles(2, player.outline_color, Vector2(-wall_dir, -0.5).normalized(), 0.4)
 		_spark_timer = 0.08
 
-	# Wall jump — BIG burst, spring off the wall
-	if player.jump_buffer > 0:
+	# Wall jump — always in infinite, requires upgrade in survive
+	var can_wall_jump : bool = player.move_upgrades == null or player.move_upgrades.has(MoveUpgrades.Type.WALL_JUMP)
+	if player.jump_buffer > 0 and can_wall_jump:
 		player.velocity.x = -wall_dir * player.WALL_JUMP_VELOCITY.x
 		player.velocity.y = player.WALL_JUMP_VELOCITY.y
 		player.facing = -wall_dir

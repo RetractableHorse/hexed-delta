@@ -91,6 +91,14 @@ func show_death(final_score: float, final_distance: float, final_landings: int, 
 	state_label.text = "tap to restart" if on_mobile else "press JUMP to restart"
 	state_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.5))
 
+	# Death overlay — dim + digital corruption (added first so text draws on top)
+	_spawn_death_overlay()
+
+	# Move score/state labels above the overlay
+	score_label.move_to_front()
+	distance_label.move_to_front()
+	state_label.move_to_front()
+
 	# End button — bottom right, above the stage timer position
 	var vp_w2 : float = ProjectSettings.get_setting("display/window/size/viewport_width", 640)
 	var vp_h2 : float = ProjectSettings.get_setting("display/window/size/viewport_height", 360)
@@ -100,4 +108,53 @@ func show_death(final_score: float, final_distance: float, final_landings: int, 
 	end_btn.position = Vector2(vp_w2 - 105, vp_h2 - 53)
 	end_btn.size = Vector2(50, 18)
 	end_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://ui/title_screen.tscn"))
-	add_child(end_btn)
+	add_child(end_btn)  # Added last = draws on top
+
+
+func _spawn_death_overlay() -> void:
+	var vp_w : float = ProjectSettings.get_setting("display/window/size/viewport_width", 640)
+	var vp_h : float = ProjectSettings.get_setting("display/window/size/viewport_height", 360)
+
+	# Dim background — fades in
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.0, 0.05, 0.0)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dim)
+	var dim_tw := create_tween()
+	dim_tw.tween_property(dim, "color:a", 0.55, 0.6).set_ease(Tween.EASE_OUT)
+
+	# Glitch corruption lines — horizontal bars that flicker
+	for i in range(12):
+		var bar := ColorRect.new()
+		var bar_h := randf_range(1, 4)
+		var bar_y := randf_range(0, vp_h)
+		var bar_w := randf_range(vp_w * 0.3, vp_w)
+		var bar_x := randf_range(0, vp_w - bar_w)
+		bar.position = Vector2(bar_x, bar_y)
+		bar.size = Vector2(bar_w, bar_h)
+		bar.color = [
+			Color(0, 1, 0.8, 0.15),
+			Color(1, 0, 0.4, 0.12),
+			Color(0, 0.5, 1, 0.1),
+			Color(1, 1, 1, 0.08),
+		].pick_random()
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bar)
+
+		# Flicker animation — random horizontal jitter + fade
+		var tw := bar.create_tween().set_loops()
+		var jitter_time := randf_range(0.05, 0.15)
+		tw.tween_property(bar, "position:x", bar_x + randf_range(-20, 20), jitter_time)
+		tw.tween_property(bar, "position:x", bar_x + randf_range(-30, 30), jitter_time)
+		tw.tween_property(bar, "modulate:a", randf_range(0.3, 1.0), jitter_time)
+		tw.tween_property(bar, "modulate:a", randf_range(0.1, 0.6), jitter_time)
+
+	# Scanline overlay — subtle horizontal lines
+	for y in range(0, int(vp_h), 3):
+		var line := ColorRect.new()
+		line.position = Vector2(0, y)
+		line.size = Vector2(vp_w, 1)
+		line.color = Color(0, 0, 0, 0.12)
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(line)

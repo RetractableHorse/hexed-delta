@@ -232,6 +232,9 @@ func _inject_buffer(action: String) -> void:
 	for p in _players:
 		if not is_instance_valid(p):
 			continue
+		# In co-op, only inject into the keyboard/touch player (device -1)
+		if Settings.player_count > 1 and p.device != -1:
+			continue
 		match action:
 			"jump":
 				p.jump_buffer = p.BUFFER_TIME

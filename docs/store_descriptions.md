@@ -42,7 +42,7 @@ Infinite procedural platformer. You're a triangle. Don't fall behind.
 
 You're a triangle. The machine scrolls. Keep up or die.
 
-HEXED DELTA is an infinite platformer made entirely from geometric primitives — no sprites, no textures, just shapes and math. Platforms generate procedurally and get harder the longer you survive. Dash through gaps, fast fall to dodge spikes, and try to outlast the machine.
+HEXED DELTA is an infinite platformer made entirely from geometric primitives — no sprites, no textures, just shapes and math. Platforms generate procedurally and get harder the longer you survive. Dash through gaps, fast fall to pixel-perfectly dodge spikes, and try to outlast the machine.
 
 Arrow keys / WASD to move. Space to jump. Shift to dash.
 

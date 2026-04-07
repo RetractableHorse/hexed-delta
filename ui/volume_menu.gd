@@ -6,6 +6,7 @@ const StyledButtonScript = preload("res://ui/styled_button.gd")
 var _panel: Control
 var _visible := false
 var _touch_btn: Button
+var _return_focus: Control = null  # Node to refocus when menu closes
 
 
 func _ready() -> void:
@@ -18,6 +19,8 @@ func toggle() -> void:
 	_visible = not _visible
 	_panel.visible = _visible
 	if _visible:
+		# Remember who had focus so we can restore it
+		_return_focus = get_viewport().gui_get_focus_owner()
 		# Focus the first slider for controller navigation
 		for child in _panel.get_children():
 			if child is VBoxContainer:
@@ -27,6 +30,10 @@ func toggle() -> void:
 							if ctrl is HSlider:
 								ctrl.call_deferred("grab_focus")
 								return
+	else:
+		# Restore focus to the button that opened us
+		if _return_focus and is_instance_valid(_return_focus):
+			_return_focus.call_deferred("grab_focus")
 
 
 func _build_ui() -> void:
@@ -47,8 +54,8 @@ func _build_ui() -> void:
 
 	# Panel background
 	var panel_bg := ColorRect.new()
-	panel_bg.position = Vector2(vp_w * 0.5 - 90, vp_h * 0.5 - 82)
-	panel_bg.size = Vector2(180, 164)
+	panel_bg.position = Vector2(vp_w * 0.5 - 90, vp_h * 0.5 - 95)
+	panel_bg.size = Vector2(180, 189)
 	panel_bg.color = Color(0.02, 0.06, 0.05, 0.85)
 	panel_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_child(panel_bg)
@@ -68,8 +75,8 @@ func _build_ui() -> void:
 
 	# Container
 	var box := VBoxContainer.new()
-	box.position = Vector2(vp_w * 0.5 - 80, vp_h * 0.5 - 74)
-	box.size = Vector2(160, 148)
+	box.position = Vector2(vp_w * 0.5 - 80, vp_h * 0.5 - 87)
+	box.size = Vector2(160, 173)
 	box.add_theme_constant_override("separation", 6)
 	_panel.add_child(box)
 

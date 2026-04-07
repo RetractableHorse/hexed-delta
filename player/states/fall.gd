@@ -18,6 +18,8 @@ func physics(delta: float) -> void:
 			player.transition("Idle")
 	elif player.coyote > 0 and player._try_jump():
 		return
+	elif player._try_double_jump():
+		return
 	elif player._can_wall_slide():
 		player.transition("WallSlide")
 	elif player._try_dash():

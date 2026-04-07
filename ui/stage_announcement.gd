@@ -48,9 +48,8 @@ func _ready() -> void:
 	_num_label.add_theme_font_size_override("font_size", 8)
 	_num_label.add_theme_color_override("font_color", Color(0.5, 1, 0.9, 0.7))
 	_num_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_num_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_num_label.position = Vector2(-80, center_y - 20)
-	_num_label.size = Vector2(160, 12)
+	_num_label.position = Vector2(0, center_y - 20)
+	_num_label.size = Vector2(vp_w, 12)
 	_num_label.modulate.a = 0.0
 	_num_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_num_label)
@@ -61,9 +60,8 @@ func _ready() -> void:
 	_name_label.add_theme_font_size_override("font_size", 14)
 	_name_label.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_name_label.position = Vector2(-170, center_y - 8)
-	_name_label.size = Vector2(240, 20)
+	_name_label.position = Vector2(0, center_y - 8)
+	_name_label.size = Vector2(vp_w, 20)
 	_name_label.modulate.a = 0.0
 	_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_name_label)

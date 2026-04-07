@@ -7,6 +7,7 @@ var high_score := 0.0
 var high_score_distance := 0.0
 var high_score_landings := 0
 var total_deaths := 0
+var highest_stage := 0
 
 
 func _ready() -> void:
@@ -30,6 +31,12 @@ func add_death() -> void:
 	save_data()
 
 
+func submit_stage(stage: int) -> void:
+	if stage > highest_stage:
+		highest_stage = stage
+		save_data()
+
+
 func save_data() -> void:
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
@@ -37,6 +44,7 @@ func save_data() -> void:
 		file.store_var(high_score_distance)
 		file.store_var(high_score_landings)
 		file.store_var(total_deaths)
+		file.store_var(highest_stage)
 
 
 func load_data() -> void:
@@ -59,6 +67,9 @@ func load_data() -> void:
 	var v4 = file.get_var()
 	if v4 != null:
 		total_deaths = v4
+	var v5 = file.get_var()
+	if v5 != null:
+		highest_stage = v5
 
 
 func reset_all() -> void:
@@ -72,3 +83,4 @@ func _delete_save() -> void:
 	high_score_distance = 0.0
 	high_score_landings = 0
 	total_deaths = 0
+	highest_stage = 0

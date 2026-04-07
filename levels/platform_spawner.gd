@@ -27,14 +27,14 @@ const DIFFICULTY_RAMP_DIST := 8000.0  # Distance over which difficulty goes 0→
 const DESPAWN_MARGIN := 100.0
 const MIN_CLEARANCE := 30.0
 
-# Color palettes: [background, platform_fill, border]
+# Color palettes: [background, platform_fill, border] — dark fills, neon borders
 const PALETTES := [
-	[Color(0.04, 0.04, 0.08), Color(0.1, 0.16, 0.22), Color(0.0, 0.8, 0.6, 0.3)],   # Teal (default)
-	[Color(0.06, 0.03, 0.08), Color(0.18, 0.1, 0.22), Color(0.7, 0.2, 0.9, 0.3)],    # Purple
-	[Color(0.08, 0.04, 0.02), Color(0.22, 0.14, 0.08), Color(0.9, 0.5, 0.1, 0.3)],    # Amber
-	[Color(0.02, 0.06, 0.06), Color(0.08, 0.18, 0.18), Color(0.1, 0.6, 0.9, 0.3)],    # Cyan
-	[Color(0.06, 0.02, 0.02), Color(0.22, 0.08, 0.08), Color(0.9, 0.2, 0.2, 0.3)],    # Red
-	[Color(0.02, 0.06, 0.02), Color(0.08, 0.2, 0.1), Color(0.2, 0.9, 0.3, 0.3)],      # Green
+	[Color(0.02, 0.02, 0.05), Color(0.06, 0.08, 0.14), Color(0.0, 1.0, 0.8, 0.5)],   # Neon Teal
+	[Color(0.04, 0.01, 0.06), Color(0.10, 0.05, 0.16), Color(0.8, 0.2, 1.0, 0.5)],    # Neon Purple
+	[Color(0.05, 0.02, 0.01), Color(0.14, 0.08, 0.04), Color(1.0, 0.6, 0.0, 0.5)],    # Neon Amber
+	[Color(0.01, 0.03, 0.05), Color(0.04, 0.10, 0.14), Color(0.1, 0.7, 1.0, 0.5)],    # Neon Blue
+	[Color(0.05, 0.01, 0.02), Color(0.16, 0.04, 0.06), Color(1.0, 0.15, 0.3, 0.5)],   # Neon Red
+	[Color(0.01, 0.04, 0.01), Color(0.04, 0.12, 0.06), Color(0.2, 1.0, 0.4, 0.5)],    # Neon Green
 ]
 const PALETTE_CHANGE_DIST := 3000.0  # Distance between palette shifts
 const PALETTE_TRANSITION_DIST := 500.0  # How far the transition takes
@@ -49,6 +49,8 @@ var rng := RandomNumberGenerator.new()
 var total_distance := 0.0
 var background: ColorRect
 var _platforms_since_chunk := 0
+var _total_platforms_spawned := 0
+const EASY_START_COUNT := 8  # First N platforms are guaranteed easy
 var _chunk_gen: Node
 var is_client_mode := false  # When true, only create platforms from RPCs
 
@@ -128,70 +130,85 @@ func _get_difficulty() -> float:
 func _spawn_next_platform() -> void:
 	var d := _get_difficulty()
 	_platforms_since_chunk += 1
+	_total_platforms_spawned += 1
+
+	var is_easy_start := _total_platforms_spawned <= EASY_START_COUNT
 
 	# Every 6-10 platforms, spawn a chunk challenge (singleplayer only — chunks not synced in MP yet)
-	if not is_client_mode and not multiplayer.has_multiplayer_peer():
+	if not is_easy_start and not is_client_mode and not multiplayer.has_multiplayer_peer():
 		if d > 0.15 and _platforms_since_chunk >= rng.randi_range(6, 10):
 			_spawn_chunk(d)
 			_platforms_since_chunk = 0
 			return
 
-	# Width shrinks with difficulty
-	var min_w : float = lerpf(BASE_MIN_WIDTH, HARD_MIN_WIDTH, d)
-	var max_w : float = lerpf(BASE_MAX_WIDTH, HARD_MAX_WIDTH, d)
-	var width : float = rng.randf_range(min_w, max_w)
+	var width: float
+	var gap_x: float
+	var gap_y: float
 
-	# Gaps widen with difficulty
-	var min_gx : float = lerpf(BASE_MIN_GAP_X, HARD_MIN_GAP_X, d)
-	var max_gx : float = lerpf(BASE_MAX_GAP_X, HARD_MAX_GAP_X, d)
-	var gap_x : float = rng.randf_range(min_gx, max_gx)
+	if is_easy_start:
+		# First platforms: wide, close together, nearly flat
+		width = rng.randf_range(80.0, 120.0)
+		gap_x = rng.randf_range(30.0, 55.0)
+		gap_y = rng.randf_range(-10.0, 10.0)
+	else:
+		# Width shrinks with difficulty
+		var min_w : float = lerpf(BASE_MIN_WIDTH, HARD_MIN_WIDTH, d)
+		var max_w : float = lerpf(BASE_MAX_WIDTH, HARD_MAX_WIDTH, d)
+		width = rng.randf_range(min_w, max_w)
 
-	# Vertical variation increases with difficulty
-	var y_range : float = lerpf(BASE_GAP_Y_RANGE, HARD_GAP_Y_RANGE, d)
-	var gap_y : float = rng.randf_range(-y_range, y_range * 0.6)
+		# Gaps widen with difficulty
+		var min_gx : float = lerpf(BASE_MIN_GAP_X, HARD_MIN_GAP_X, d)
+		var max_gx : float = lerpf(BASE_MAX_GAP_X, HARD_MAX_GAP_X, d)
+		gap_x = rng.randf_range(min_gx, max_gx)
+
+		# Vertical variation increases with difficulty
+		var y_range : float = lerpf(BASE_GAP_Y_RANGE, HARD_GAP_Y_RANGE, d)
+		gap_y = rng.randf_range(-y_range, y_range * 0.6)
 
 	var spawn_x := next_spawn_x + gap_x
 	var spawn_y := clampf(last_spawn_y + gap_y, MIN_Y, MAX_Y)
 
-	# Never spawn on top of player (skip in multiplayer for determinism)
+	# Never spawn on top of player — push platform below if it overlaps
 	if player and is_instance_valid(player) and not multiplayer.has_multiplayer_peer():
 		var plat_center_x := spawn_x + width * 0.5
 		var dist_x := absf(plat_center_x - player.global_position.x)
+		var player_y := player.global_position.y
 		if dist_x < width * 0.5 + 16.0:
-			var player_y := player.global_position.y
 			var player_top := player_y - 24.0
 			var player_bot := player_y + 4.0
 			if spawn_y > player_top - MIN_CLEARANCE and spawn_y < player_bot + MIN_CLEARANCE:
 				spawn_y = player_bot + MIN_CLEARANCE
 				spawn_y = clampf(spawn_y, MIN_Y, MAX_Y)
+		# Never block the player's jump — no platform directly above within jump reach
+		if dist_x < width * 0.5 + 20.0 and spawn_y < player_y - 10.0 and spawn_y > player_y - 120.0:
+			spawn_y = player_y + 10.0
+			spawn_y = clampf(spawn_y, MIN_Y, MAX_Y)
 
-	# Decide platform type — more variables stack as difficulty increases
-	# d=0.0-0.1: only normal
-	# d=0.1-0.2: thin platforms appear
-	# d=0.2-0.3: moving platforms appear
-	# d=0.3-0.4: falling platforms appear
-	# d=0.5+: all types common, chaos
-	var roll : float = rng.randf()
-	var moving_chance : float = lerpf(0.0, 0.3, clampf((d - 0.2) / 0.5, 0.0, 1.0))
-	var falling_chance : float = lerpf(0.0, 0.25, clampf((d - 0.3) / 0.5, 0.0, 1.0))
-	var thin_chance : float = lerpf(0.0, 0.2, clampf((d - 0.1) / 0.4, 0.0, 1.0))
-
+	# Early platforms are always normal, no spikes, no hazards
 	var plat_type := "normal"
-	if roll < moving_chance:
-		plat_type = "moving"
-	elif roll < moving_chance + falling_chance:
-		plat_type = "falling"
-	elif roll < moving_chance + falling_chance + thin_chance:
-		plat_type = "thin"
-
-	var pos := Vector2(spawn_x + width * 0.5, spawn_y)
 	var has_spikes := false
 
-	# Chance to spawn spikes (not on moving or falling platforms)
-	if plat_type == "normal" or plat_type == "thin":
-		var spike_chance : float = lerpf(0.0, 0.35, d)
-		if d > 0.1 and rng.randf() < spike_chance and width > 35.0:
-			has_spikes = true
+	if not is_easy_start:
+		# Decide platform type — more variables stack as difficulty increases
+		var roll : float = rng.randf()
+		var moving_chance : float = lerpf(0.0, 0.3, clampf((d - 0.2) / 0.5, 0.0, 1.0))
+		var falling_chance : float = lerpf(0.0, 0.25, clampf((d - 0.3) / 0.5, 0.0, 1.0))
+		var thin_chance : float = lerpf(0.0, 0.2, clampf((d - 0.1) / 0.4, 0.0, 1.0))
+
+		if roll < moving_chance:
+			plat_type = "moving"
+		elif roll < moving_chance + falling_chance:
+			plat_type = "falling"
+		elif roll < moving_chance + falling_chance + thin_chance:
+			plat_type = "thin"
+
+		# Chance to spawn spikes (not on moving or falling platforms)
+		if plat_type == "normal" or plat_type == "thin":
+			var spike_chance : float = lerpf(0.0, 0.35, d)
+			if d > 0.1 and rng.randf() < spike_chance and width > 35.0:
+				has_spikes = true
+
+	var pos := Vector2(spawn_x + width * 0.5, spawn_y)
 
 	# Create the platform locally
 	_place_platform(pos, width, plat_type, has_spikes)
@@ -229,6 +246,9 @@ func _create_platform(width: float, type: String = "normal") -> StaticBody2D:
 	shape.size = Vector2(width, height)
 	var col := CollisionShape2D.new()
 	col.shape = shape
+	if type == "thin":
+		col.one_way_collision = true
+		col.one_way_collision_margin = 4.0
 	body.add_child(col)
 
 	var half_w := width * 0.5

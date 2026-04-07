@@ -19,7 +19,11 @@ var cam: Camera2D
 var stage_mgr: Node
 var dead := false
 var _touch_restart := false
+var _death_lockout := 0.0
 var _touch_controls: CanvasLayer
+var _glitch_transition: CanvasLayer
+var _plat_shader: Shader
+var _glow_shader: Shader
 
 
 func _ready() -> void:
@@ -68,18 +72,49 @@ func _ready() -> void:
 	if bg:
 		bg.z_index = -10
 
-	# Grid
+	# Parallax depth layers (behind everything)
+	var parallax := preload("res://levels/parallax_bg.gd").new()
+	add_child(parallax)
+	parallax.set_camera(cam)
+
+	# Grid (near layer, on top of parallax)
 	var grid := preload("res://levels/grid_background.gd").new()
 	add_child(grid)
 	grid.set_camera(cam)
 
-	# Glow on all player outlines
-	var glow_mat := ShaderMaterial.new()
-	glow_mat.shader = load("res://shaders/glow_outline.gdshader")
+	# Neon juice — glows, shaders, bloom (all modes)
+	_glow_shader = load("res://shaders/digital_glow.gdshader")
+	_plat_shader = load("res://shaders/digital_platform.gdshader")
+	var glow_shader := _glow_shader
+	var plat_shader := _plat_shader
+
+	# Player outline glow
 	for p in players:
-		var outline := p.visual.get_node_or_null("Outline") as Line2D
-		if outline:
-			outline.material = glow_mat
+		var p_outline := p.visual.get_node_or_null("Outline") as Line2D
+		if p_outline and glow_shader:
+			p_outline.width = 2.0
+			var mat := ShaderMaterial.new()
+			mat.shader = glow_shader
+			mat.set_shader_parameter("glow_color", Color(0, 1, 0.9))
+			mat.set_shader_parameter("glow_intensity", 3.5)
+			mat.set_shader_parameter("pulse_speed", 3.0)
+			p_outline.material = mat
+
+	# Platform shaders — apply to existing + start platform
+	if plat_shader and glow_shader:
+		for child in platform_spawner.get_children():
+			if child is StaticBody2D:
+				_apply_neon_platform(child, plat_shader, glow_shader)
+		var start_plat := get_node_or_null("StartPlatform")
+		if start_plat:
+			_apply_neon_platform(start_plat, plat_shader, glow_shader)
+
+	# Juice overlay — ambient particles, speed lines, bloom
+	var juice := preload("res://experiments/rps/juice_overlay.gd").new()
+	add_child(juice)
+	if players.size() > 0:
+		juice.set_player(players[0])
+	juice.enable_bloom()
 
 	# Stage manager
 	var body := players[0].visual.get_node_or_null("Body") as Polygon2D
@@ -97,6 +132,18 @@ func _ready() -> void:
 	_touch_controls = preload("res://ui/touch_controls.gd").new()
 	add_child(_touch_controls)
 	_touch_controls.set_players(players)
+
+	# RPS combat integration (Survive mode only)
+	if Settings.survive_mode:
+		var rps := preload("res://experiments/rps/rps_integration.gd").new()
+		rps.name = "RPSIntegration"
+		add_child(rps)
+		rps.setup(players, platform_spawner, scroll_manager)
+
+	# Glitch transition
+	_glitch_transition = preload("res://ui/glitch_transition.gd").new()
+	add_child(_glitch_transition)
+	_glitch_transition.glitch_out(0.3)
 
 	# Music
 	_start_music.call_deferred()
@@ -116,9 +163,18 @@ func _start_music() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	# Apply neon shader to new platforms as they appear
+	if _plat_shader and _glow_shader:
+		for child in platform_spawner.get_children():
+			if child is StaticBody2D and not child.get_meta("neon_applied", false):
+				_apply_neon_platform(child, _plat_shader, _glow_shader)
+
 	if not dead:
-		stage_mgr.update(_delta)
-		score_hud.update_stage_timer(stage_mgr.STAGE_DURATION - stage_mgr.stage_timer)
+		if not scroll_manager.is_scroll_paused():
+			stage_mgr.update(_delta)
+		score_hud.stage_timer_label.visible = not scroll_manager.is_scroll_paused()
+		if not scroll_manager.is_scroll_paused():
+			score_hud.update_stage_timer(stage_mgr.STAGE_DURATION - stage_mgr.stage_timer)
 		score_hud.update_score(scroll_manager.score)
 		score_hud.update_distance(scroll_manager.distance)
 		var total_landings := 0
@@ -127,10 +183,12 @@ func _physics_process(_delta: float) -> void:
 		score_hud.update_landings(total_landings)
 		score_hud.update_state(_get_alive_status())
 	else:
-		if Input.is_action_just_pressed("jump") or _touch_restart:
-			get_tree().change_scene_to_file("res://levels/test_level.tscn")
-		elif Input.is_action_just_pressed("back"):
-			get_tree().change_scene_to_file("res://ui/title_screen.tscn")
+		_death_lockout = maxf(_death_lockout - _delta, 0.0)
+		if _death_lockout <= 0:
+			if Input.is_action_just_pressed("jump") or _touch_restart:
+				_glitch_to("res://levels/test_level.tscn")
+			elif Input.is_action_just_pressed("back"):
+				_glitch_to("res://ui/title_screen.tscn")
 		_touch_restart = false
 
 
@@ -159,6 +217,8 @@ func _on_player_died(final_distance: float) -> void:
 		return
 
 	dead = true
+	_death_lockout = 1.0
+	SaveData.submit_stage(stage_mgr.current_stage)
 	if _touch_controls:
 		_touch_controls.set_hidden(true)
 	var is_new := SaveData.submit_score(scroll_manager.score, final_distance, _total_landings())
@@ -170,3 +230,34 @@ func _total_landings() -> int:
 	for p in players:
 		total += p.platforms_landed
 	return total
+
+
+func _glitch_to(scene_path: String) -> void:
+	if _glitch_transition:
+		_glitch_transition.glitch_in(func():
+			get_tree().change_scene_to_file(scene_path)
+		)
+	else:
+		get_tree().change_scene_to_file(scene_path)
+
+
+func _apply_neon_platform(plat: Node, p_shader: Shader, g_shader: Shader) -> void:
+	if plat.get_meta("neon_applied", false):
+		return
+	plat.set_meta("neon_applied", true)
+	for child in plat.get_children():
+		if child is ColorRect and p_shader:
+			child.color = child.color.darkened(0.3)
+			var mat := ShaderMaterial.new()
+			mat.shader = p_shader
+			child.material = mat
+		elif child is Line2D and child.name == "Border" and g_shader:
+			child.default_color = child.default_color.lightened(0.4)
+			child.width = maxf(child.width, 1.5)
+			var mat := ShaderMaterial.new()
+			mat.shader = g_shader
+			mat.set_shader_parameter("glow_color", child.default_color)
+			mat.set_shader_parameter("glow_intensity", 2.0)
+			mat.set_shader_parameter("pulse_speed", 1.5)
+			mat.set_shader_parameter("noise_strength", 0.05)
+			child.material = mat

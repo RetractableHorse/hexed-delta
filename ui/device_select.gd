@@ -24,11 +24,12 @@ func _ready() -> void:
 
 	# Center container
 	var center := VBoxContainer.new()
-	center.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	center.offset_left = -110
-	center.offset_top = 30
-	center.offset_right = 110
-	center.offset_bottom = 330
+	center.set_anchors_preset(Control.PRESET_CENTER)
+	center.offset_left = -135
+	center.offset_top = -120
+	center.offset_right = 85
+	center.offset_bottom = 140
+	center.alignment = BoxContainer.ALIGNMENT_CENTER
 	center.add_theme_constant_override("separation", 8)
 	add_child(center)
 
